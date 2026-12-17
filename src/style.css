@@ -58,6 +58,16 @@ body {
   user-select: none;
 }
 
+::selection {
+  background: rgba(224, 145, 50, 0.34);
+  color: #fff6e8;
+}
+
+.hero-h1,
+.sheet-title {
+  user-select: none;
+}
+
 /* Full-bleed WebGL Canvas */
 #webgl-canvas {
   position: fixed;
@@ -1384,6 +1394,142 @@ body.is-inspecting .bottom-dock {
   cursor: pointer;
 }
 
+/* ==========================================================================
+   Enhanced Visual Detailing & Scene-Matched Audio HUD
+   ========================================================================== */
+.eq-bars {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.eq-bars span {
+  width: 2.5px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 1px;
+  animation: eqBounce 800ms ease-in-out infinite;
+}
+
+.eq-bars span:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.eq-bars span:nth-child(3) {
+  animation-delay: 340ms;
+}
+
+@keyframes eqBounce {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}
+
+#btn-audio[aria-pressed='true'] .audio-icon-muted {
+  display: none;
+}
+
+#btn-audio[aria-pressed='true'] .eq-bars {
+  display: inline-flex;
+}
+
+.scene-window-spacer {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.audio-pill {
+  pointer-events: auto;
+  border: 1px solid rgba(234, 226, 211, 0.22);
+  background: rgba(7, 7, 10, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 52%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.audio-pill.is-playing {
+  border-color: rgba(224, 145, 50, 0.55);
+  color: var(--amber);
+}
+
+/* Tactile Architectural Detail Frame on Smoked-Glass Sheets */
+.sheet {
+  position: relative;
+  background-image: linear-gradient(
+    180deg,
+    rgba(234, 226, 211, 0.045) 0%,
+    rgba(11, 12, 16, 0) 24%
+  );
+}
+
+.sheet-telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.sheet-telemetry-code {
+  color: var(--amber);
+}
+
+.sheet-telemetry-code--crimson {
+  color: var(--crimson);
+}
+
+/* Clickable Art Zoom Affordance */
+.art-zoomable {
+  cursor: pointer;
+}
+
+.art-zoom-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: rgba(7, 7, 10, 0.72);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.drawer-credit {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
 /* Compact Phones (<= 680px tall like iPhone SE) */
 @media (max-height: 690px) {
   .scene-window-spacer {
@@ -1406,3 +1552,4 @@ body.is-inspecting .bottom-dock {
     transition-duration: 0.01ms !important;
   }
 }
+

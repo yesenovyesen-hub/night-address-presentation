@@ -62,11 +62,14 @@
           id="btn-audio"
           class="hud-btn"
           type="button"
-          aria-label="Включить или выключить ночной эмбиент-звук"
+          aria-label="Включить или выключить атмосферный звук сцены"
           aria-pressed="false"
-          title="Ночной звук"
+          title="Атмосферный звук"
         >
-          <span class="hud-btn-icon" aria-hidden="true">♪</span>
+          <span class="hud-btn-icon audio-icon-muted" aria-hidden="true">♪</span>
+          <span class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
         </button>
         <button
           id="btn-inspect"
@@ -102,7 +105,6 @@
 
     <!-- Main Mobile Presentation Viewport -->
     <main id="presentation-stage" class="presentation-stage">
-      <!-- Dynamic slides rendered cleanly into dedicated slide containers -->
       <section id="slide-0" class="slide is-active" data-slide="0" aria-label="Титульный слайд"></section>
       <section id="slide-1" class="slide" data-slide="1" aria-label="Идея, камеры и визуальный стиль"></section>
       <section id="slide-2" class="slide" data-slide="2" aria-label="Мета-слой и ночной звонок Создателя"></section>
@@ -145,6 +147,9 @@
           </button>
         </div>
         <div id="drawer-list" class="drawer-list"></div>
+        <div class="drawer-credit">
+          ЗВУК СЦЕН: WIKIMEDIA COMMONS (PUBLIC DOMAIN / CC-BY 3.0)
+        </div>
       </div>
     </aside>
 

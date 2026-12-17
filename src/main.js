@@ -16,8 +16,8 @@ import { NoirAudio } from './audio/NoirAudio.js';
 class NightAddressPresentation {
   constructor() {
     this.currentSlide = 0;
-    this.conceptTab = 'gameplay'; // 'gameplay' | 'refs'
-    this.cameraMode = 'isometric'; // 'isometric' | 'side'
+    this.conceptTab = 'gameplay';
+    this.cameraMode = 'isometric';
     this.callAnswered = false;
     this.activeCharacter = 0;
     this.activeTimeline = 0;
@@ -25,8 +25,11 @@ class NightAddressPresentation {
     this.activeNote = 0;
     this.inspectMode = false;
     this.isTransitioning = false;
+    this.userMutedExplicitly = false;
 
     this.audio = new NoirAudio();
+    this.audio.onSceneChange = () => this.syncAudioPills();
+
     this.cacheDom();
     this.initWorld();
     this.renderAllSlides();
@@ -86,6 +89,32 @@ class NightAddressPresentation {
     });
   }
 
+  renderAudioPillMarkup() {
+    return `<button class="audio-pill" data-audio-pill type="button" aria-label="Включить или выключить звук сцены">♪ ВКЛ. ЗВУК</button>`;
+  }
+
+  syncAudioPills() {
+    const isOn = this.audio.enabled;
+    const label = this.audio.getCurrentLabel();
+    this.btnAudio.setAttribute('aria-pressed', String(isOn));
+    document.querySelectorAll('[data-audio-pill]').forEach((pill) => {
+      pill.classList.toggle('is-playing', isOn);
+      pill.textContent = isOn ? `♪ ${label}` : '♪ ВКЛ. ЗВУК';
+    });
+  }
+
+  toggleAudioFromUI() {
+    const active = this.audio.toggle();
+    this.userMutedExplicitly = !active;
+    if (active) {
+      this.audio.setSceneForSlide(this.currentSlide, {
+        storyFloor: this.activeStory,
+        callAnswered: this.callAnswered,
+      });
+    }
+    this.syncAudioPills();
+  }
+
   renderAllSlides() {
     this.renderSlide0();
     this.renderSlide1();
@@ -94,6 +123,12 @@ class NightAddressPresentation {
     this.renderSlide4();
     this.renderSlide5();
     this.renderSlide6();
+
+    // Wire every inline scene audio pill
+    document.querySelectorAll('[data-audio-pill]').forEach((pill) => {
+      pill.addEventListener('click', () => this.toggleAudioFromUI());
+    });
+    this.syncAudioPills();
   }
 
   // SLIDE 0 — HERO TITLE
@@ -101,14 +136,20 @@ class NightAddressPresentation {
     const el = this.slides[0];
     el.innerHTML = `
       <div class="scene-window-spacer">
-        <div class="scene-tag">3D СЦЕНА · ПРОВЕДИ ПАЛЬЦЕМ</div>
+        <div class="scene-tag">3D · ПРОВЕДИ ПАЛЬЦЕМ</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code">FILE // 01 · LA 34.05°N</span>
+          <span>GDD · ЧАСТЬ I</span>
+        </div>
         <div class="sheet-eyebrow">${CONCEPT_DATA.subtitle}</div>
         <h1 class="hero-h1">${CONCEPT_DATA.title}</h1>
         <div class="hero-meta-grid">
-          <button id="btn-open-poster" class="hero-thumb-btn" type="button" aria-label="Открыть концепт-арт Итана полностью">
+          <button id="btn-open-poster" class="hero-thumb-btn art-zoomable" type="button" aria-label="Открыть концепт-арт Итана полностью">
             <img src="${ARTWORK.hero}" alt="Итан Вектор в ночном Лос-Анджелесе" loading="eager" />
+            <span class="art-zoom-badge" aria-hidden="true">⤢</span>
           </button>
           <div class="hero-specs">
             <div class="spec-line"><strong>ЖАНР:</strong> ${CONCEPT_DATA.genre}</div>
@@ -119,7 +160,7 @@ class NightAddressPresentation {
         <p class="sheet-lead">${CONCEPT_DATA.pitch}</p>
         <div class="hero-actions">
           <button id="btn-start-deck" class="btn-primary" type="button">
-            <span>НАЧАТЬ ПРЕЗЕНТАЦИЮ</span>
+            <span>НАЧАТЬ СО ЗВУКОМ</span>
             <span aria-hidden="true">→</span>
           </button>
           <button id="btn-hero-3d" class="btn-secondary" type="button">3D-ОБЗОР</button>
@@ -127,7 +168,13 @@ class NightAddressPresentation {
       </div>
     `;
 
-    el.querySelector('#btn-start-deck').addEventListener('click', () => this.goToSlide(1));
+    el.querySelector('#btn-start-deck').addEventListener('click', () => {
+      if (!this.audio.enabled && !this.userMutedExplicitly) {
+        this.audio.enable();
+        this.syncAudioPills();
+      }
+      this.goToSlide(1);
+    });
     el.querySelector('#btn-hero-3d').addEventListener('click', () => this.setInspectMode(true));
     el.querySelector('#btn-open-poster').addEventListener('click', () => {
       this.openPosterLightbox(ARTWORK.hero, 'Итан («Вектор») · Лос-Анджелес, 2010+');
@@ -139,10 +186,14 @@ class NightAddressPresentation {
     const el = this.slides[1];
     el.innerHTML = `
       <div class="scene-window-spacer">
-        <div id="cam-scene-tag" class="scene-tag scene-tag--crimson">РЕЖИМ 3D: ИЗОМЕТРИЯ 45° · БОЙ</div>
+        <div id="cam-scene-tag" class="scene-tag scene-tag--crimson">3D: ИЗОМЕТРИЯ 45°</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
-        <div class="sheet-eyebrow">02 / ИДЕЯ И ДВЕ ПЕРСПЕКТИВЫ</div>
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code">CAM // 02 · DUAL PERSPECTIVE</span>
+          <span>19:15 LA</span>
+        </div>
         <h2 class="sheet-title">ЖИВАЯ СМЕНА КАМЕРЫ</h2>
         <div class="cam-switch" role="group" aria-label="Переключение 3D-камеры сцены">
           <button id="btn-cam-iso" class="cam-btn cam-btn--crimson is-active" type="button">ИЗОМЕТРИЯ · БОЙ</button>
@@ -164,10 +215,7 @@ class NightAddressPresentation {
       this.cameraMode = mode;
       btnIso.classList.toggle('is-active', mode === 'isometric');
       btnSide.classList.toggle('is-active', mode === 'side');
-      tagEl.textContent =
-        mode === 'isometric'
-          ? 'РЕЖИМ 3D: ИЗОМЕТРИЯ 45° · БОЙ'
-          : 'РЕЖИМ 3D: ВИД СБОКУ · ДИАЛОГ';
+      tagEl.textContent = mode === 'isometric' ? '3D: ИЗОМЕТРИЯ 45°' : '3D: ВИД СБОКУ';
       tagEl.classList.toggle('scene-tag--crimson', mode === 'isometric');
       this.audio.playClick(mode === 'isometric' ? 320 : 220);
       if (this.world) this.world.setCameraMode(mode);
@@ -233,10 +281,14 @@ class NightAddressPresentation {
     const el = this.slides[2];
     el.innerHTML = `
       <div class="scene-window-spacer">
-        <div id="call-scene-tag" class="scene-tag scene-tag--crimson">СИГНАЛ: ОЖИДАНИЕ ВЫЗОВА</div>
+        <div id="call-scene-tag" class="scene-tag scene-tag--crimson">СИГНАЛ · 02:47</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
-        <div class="sheet-eyebrow sheet-eyebrow--crimson">03 / МЕТА-СЛОЙ СЮЖЕТА</div>
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code sheet-telemetry-code--crimson">CALL // 03 · META-LAYER</span>
+          <span>14.06.2010</span>
+        </div>
         <h2 class="sheet-title">${CREATOR_DATA.alias}</h2>
         <div class="call-header">
           <div>
@@ -249,8 +301,9 @@ class NightAddressPresentation {
           ${CREATOR_DATA.signalLog.map((line) => `<li>› ${line}</li>`).join('')}
         </ul>
         <blockquote id="creator-quote" class="signal-quote" hidden>${CREATOR_DATA.quote}</blockquote>
-        <div class="media-strip">
+        <div id="prologue-art-btn" class="media-strip art-zoomable" role="button" tabindex="0" aria-label="Открыть арт пожара мастерской">
           <img src="${ARTWORK.prologue}" alt="Пожар в автомастерской Итана и ночное такси" loading="eager" />
+          <span class="art-zoom-badge" aria-hidden="true">⤢</span>
           <div class="media-caption">ПОДЖОГ МАСТЕРСКОЙ · ЗАМАСКИРОВАН ПОД УТЕЧКУ ГАЗА</div>
         </div>
         <p class="sheet-lead" style="margin-bottom:0;">${CREATOR_DATA.metaSummary}</p>
@@ -270,12 +323,19 @@ class NightAddressPresentation {
         ? 'СОЕДИНЕНИЕ УСТАНОВЛЕНО · КУРАТОР'
         : `ВХОДЯЩИЙ · ${CREATOR_DATA.callerId}`;
       quoteEl.hidden = !this.callAnswered;
-      tagEl.textContent = this.callAnswered
-        ? 'СИГНАЛ ПЕРЕХВАЧЕН · ЧАСТОТА 02:47'
-        : 'СИГНАЛ: ОЖИДАНИЕ ВЫЗОВА';
+      tagEl.textContent = this.callAnswered ? 'КАНАЛ ОТКРЫТ' : 'СИГНАЛ · 02:47';
 
+      if (this.callAnswered) {
+        this.audio.stopRing();
+      } else if (this.currentSlide === 2) {
+        this.audio.startRing();
+      }
       this.audio.playSignalPulse();
       if (this.world) this.world.setCallActive(this.callAnswered);
+    });
+
+    el.querySelector('#prologue-art-btn').addEventListener('click', () => {
+      this.openPosterLightbox(ARTWORK.prologue, 'Пролог · Пожар в мастерской и ночное такси (02:47)');
     });
   }
 
@@ -285,9 +345,13 @@ class NightAddressPresentation {
     el.innerHTML = `
       <div class="scene-window-spacer">
         <div id="char-artifact-tag" class="scene-tag">${CHARACTERS[0].artifactLabel}</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
-        <div class="sheet-eyebrow">04 / ДОСЬЕ ПЕРСОНАЖЕЙ (6)</div>
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code">FILE // 04 · DOSSIER</span>
+          <span id="char-counter">1 / ${CHARACTERS.length}</span>
+        </div>
         <div id="char-pills" class="pill-strip" role="tablist" aria-label="Выбор персонажа">
           ${CHARACTERS.map(
             (c, i) => `
@@ -312,7 +376,6 @@ class NightAddressPresentation {
         </div>
         <div class="swipe-hint">
           <span>⇄ СВАЙПАЙ КАРТОЧКУ — МЕНЯЕТСЯ 3D-АРТЕФАКТ</span>
-          <span id="char-counter">1 / ${CHARACTERS.length}</span>
         </div>
       </div>
     `;
@@ -364,15 +427,19 @@ class NightAddressPresentation {
     );
   }
 
-  // SLIDE 4 — BACKSTORY TIMELINE (1993 -> 2010) + 3D DEPTH FLIGHT
+  // SLIDE 4 — BACKSTORY TIMELINE (1993 -> 2010) + 3D HIGHWAY DEPTH FLIGHT
   renderSlide4() {
     const el = this.slides[4];
     el.innerHTML = `
       <div class="scene-window-spacer">
-        <div id="tl-scene-tag" class="scene-tag">3D-ТУННЕЛЬ ПАМЯТИ · 1993</div>
+        <div id="tl-scene-tag" class="scene-tag">ТУННЕЛЬ ПАМЯТИ · 1993</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
-        <div class="sheet-eyebrow">05 / ХРОНОЛОГИЯ ПРЕДЫСТОРИИ</div>
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code">TIME // 05 · ARCHIVE</span>
+          <span>1993 — 2010</span>
+        </div>
         <div id="tl-pills" class="pill-strip" role="tablist" aria-label="Годы хронологии">
           ${TIMELINE_EVENTS.map(
             (ev, i) => `
@@ -396,13 +463,13 @@ class NightAddressPresentation {
         b.classList.toggle('is-active', i === idx);
         b.setAttribute('aria-selected', String(i === idx));
       });
-      tagEl.textContent = `3D-ТУННЕЛЬ ПАМЯТИ · ${ev.year}`;
+      tagEl.textContent = `ТУННЕЛЬ ПАМЯТИ · ${ev.year}`;
       body.innerHTML = `
         <div class="timeline-head">
           <div class="timeline-year-big">${ev.year}</div>
           <div class="dossier-item-tag">${ev.badge}</div>
         </div>
-        <h2 class="sheet-title" style="font-size:22px;">${ev.title}</h2>
+        <h2 class="sheet-title" style="font-size:clamp(18px,5.2vw,22px);">${ev.title}</h2>
         <p class="sheet-lead" style="margin-bottom:0;">${ev.desc}</p>
         <div class="timeline-motif">${ev.motif}</div>
       `;
@@ -424,10 +491,14 @@ class NightAddressPresentation {
     const el = this.slides[5];
     el.innerHTML = `
       <div class="scene-window-spacer">
-        <div id="story-floor-tag" class="scene-tag scene-tag--crimson">ЭТАЖ 01 / 08 · ПРОЛОГ (14.06.2010)</div>
+        <div id="story-floor-tag" class="scene-tag scene-tag--crimson">ЭТАЖ 01 / 08 · ПРОЛОГ</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
-        <div class="sheet-eyebrow sheet-eyebrow--crimson">06 / ПРОЛОГ И 7 КЛЮЧЕВЫХ ЭТАПОВ</div>
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code sheet-telemetry-code--crimson">PLOT // 06 · 7 ЭТАПОВ</span>
+          <span id="story-counter">1 / ${STORY_STAGES.length}</span>
+        </div>
         <div id="story-pills" class="pill-strip" role="tablist" aria-label="Этапы сюжета">
           ${STORY_STAGES.map(
             (s, i) => `
@@ -438,12 +509,13 @@ class NightAddressPresentation {
         </div>
         <div id="story-track" class="snap-track">
           ${STORY_STAGES.map(
-            (s) => `
+            (s, idx) => `
             <article class="snap-card">
               ${
                 s.image
-                  ? `<div class="story-art">
+                  ? `<div class="story-art art-zoomable" data-story-art="${idx}" role="button" tabindex="0" aria-label="Увеличить арт: ${s.title}">
                       <img src="${s.image}" alt="${s.title}" loading="eager" />
+                      <span class="art-zoom-badge" aria-hidden="true">⤢</span>
                       <div class="media-caption">${s.tag}</div>
                     </div>`
                   : ''
@@ -459,8 +531,7 @@ class NightAddressPresentation {
           ${INTERLUDE_NOTE}
         </div>
         <div class="swipe-hint">
-          <span>⇄ СВАЙПАЙ — КАМЕРА ПОДНИМАЕТСЯ ПО ВЫСОТКЕ</span>
-          <span id="story-counter">1 / ${STORY_STAGES.length}</span>
+          <span>⇄ СВАЙПАЙ — КАМЕРА И ЗВУК МЕНЯЮТСЯ ПО ЭТАЖАМ</span>
         </div>
       </div>
     `;
@@ -469,6 +540,14 @@ class NightAddressPresentation {
     const track = el.querySelector('#story-track');
     const tagEl = el.querySelector('#story-floor-tag');
     const counter = el.querySelector('#story-counter');
+
+    el.querySelectorAll('[data-story-art]').forEach((box) => {
+      box.addEventListener('click', () => {
+        const idx = Number(box.dataset.storyArt);
+        const st = STORY_STAGES[idx];
+        if (st && st.image) this.openPosterLightbox(st.image, st.title);
+      });
+    });
 
     const activateStage = (idx, scrollTrack = false) => {
       if (idx < 0 || idx >= STORY_STAGES.length) return;
@@ -482,6 +561,9 @@ class NightAddressPresentation {
       tagEl.textContent = `ЭТАЖ 0${idx + 1} / 08 · ${st.key === 'ПР' ? 'ПРОЛОГ' : 'ЭТАП ' + st.key}`;
       counter.textContent = `${idx + 1} / ${STORY_STAGES.length}`;
       if (this.world) this.world.setStoryFloor(idx);
+      if (this.currentSlide === 5) {
+        this.audio.setSceneForSlide(5, { storyFloor: idx });
+      }
 
       if (scrollTrack) {
         const w = track.clientWidth;
@@ -518,10 +600,14 @@ class NightAddressPresentation {
     const el = this.slides[6];
     el.innerHTML = `
       <div class="scene-window-spacer">
-        <div class="scene-tag">ОЗЕРО В ПАРКЕ · ТИХАЯ ЖИЗНЬ</div>
+        <div class="scene-tag">ОЗЕРО В ПАРКЕ · РАССВЕТ</div>
+        ${this.renderAudioPillMarkup()}
       </div>
       <div class="sheet">
-        <div class="sheet-eyebrow">07 / БЛОКНОТ ИТАНА И ФИНАЛ ЧАСТИ I</div>
+        <div class="sheet-telemetry">
+          <span class="sheet-telemetry-code">END // 07 · БЛОКНОТ ИТАНА</span>
+          <span>05:12 LA</span>
+        </div>
         <h2 class="sheet-title">ГОЛОС БЕЗ СЛОВ</h2>
         <div id="notepad-card" class="notepad-card">
           <div class="notepad-top">
@@ -575,11 +661,11 @@ class NightAddressPresentation {
     };
 
     el.querySelector('#btn-prev-note').addEventListener('click', () => {
-      this.audio.playClick(250);
+      this.audio.playPageFlip();
       renderNote(this.activeNote - 1, true);
     });
     el.querySelector('#btn-next-note').addEventListener('click', () => {
-      this.audio.playClick(330);
+      this.audio.playPageFlip();
       renderNote(this.activeNote + 1, true);
     });
     el.querySelector('#btn-finale-3d').addEventListener('click', () => this.setInspectMode(true));
@@ -645,12 +731,8 @@ class NightAddressPresentation {
     this.btnInspect.addEventListener('click', () => this.setInspectMode(!this.inspectMode));
     this.btnExitInspect.addEventListener('click', () => this.setInspectMode(false));
 
-    this.btnAudio.addEventListener('click', () => {
-      const active = this.audio.toggle();
-      this.btnAudio.setAttribute('aria-pressed', String(active));
-    });
+    this.btnAudio.addEventListener('click', () => this.toggleAudioFromUI());
 
-    // Keyboard support for desktop inspection
     window.addEventListener('keydown', (e) => {
       if (!this.drawer.hidden && e.key === 'Escape') {
         this.closeDrawer();
@@ -684,7 +766,6 @@ class NightAddressPresentation {
     const nextSlide = this.slides[targetIndex];
     const meta = SLIDES_META[targetIndex];
 
-    // Analog shutter flash + 3D camera flight
     this.audio.playTransition();
     this.curtainCode.textContent = meta.curtainCode;
     this.curtain.classList.add('is-flashing');
@@ -694,6 +775,10 @@ class NightAddressPresentation {
 
     this.currentSlide = targetIndex;
     if (this.world) this.world.setSlide(targetIndex);
+    this.audio.setSceneForSlide(targetIndex, {
+      storyFloor: this.activeStory,
+      callAnswered: this.callAnswered,
+    });
     this.syncChrome();
 
     setTimeout(() => {
