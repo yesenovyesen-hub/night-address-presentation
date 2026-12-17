@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07070a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>NIGHT ADDRESS — Концепт-документ (GDD) · Интерактивная 3D-презентация</title>
+    <meta
+      name="description"
+      content="Интерактивная мобильная 3D-презентация игры Night Address (Первая часть): нуарный стелс-экшен в Лос-Анджелесе 2010+ годов. Концепция, персонажи, хронология и сюжетные этапы."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2307070a'/%3E%3Crect x='6' y='6' width='52' height='52' rx='6' fill='none' stroke='%23e09132' stroke-width='3'/%3E%3Cpath d='M18 46V18h7l14 18V18h7v28h-7L25 28v18z' fill='%23eae2d3'/%3E%3Ccircle cx='50' cy='14' r='4' fill='%23d93025'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-bleed Mobile 3D WebGL Canvas -->
+    <canvas id="webgl-canvas" aria-label="Интерактивная 3D-сцена Night Address"></canvas>
+
+    <!-- Atmospheric Vignette, Film Grain & Analog Shutter Curtain -->
+    <div class="cinema-vignette" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div id="transition-curtain" class="transition-curtain" aria-hidden="true">
+      <div class="curtain-scanline"></div>
+      <div id="curtain-code" class="curtain-code">SIG // 01</div>
+    </div>
+
+    <!-- Boot Preloader -->
+    <div id="boot-screen" class="boot-screen" aria-live="polite">
+      <div class="boot-inner">
+        <div class="boot-sig">LA // 2010+ · SIGNAL LOCK</div>
+        <div class="boot-title">NIGHT ADDRESS</div>
+        <div class="boot-bar-track">
+          <div id="boot-bar-fill" class="boot-bar-fill"></div>
+        </div>
+        <div class="boot-meta">ИНИЦИАЛИЗАЦИЯ 3D-СЦЕНЫ · МОБИЛЬНАЯ ВЕРСИЯ</div>
+      </div>
+    </div>
+
+    <!-- Mobile Top HUD -->
+    <header id="top-hud" class="top-hud">
+      <div class="hud-left">
+        <span class="hud-brand">NIGHT ADDRESS</span>
+        <span class="hud-sep">/</span>
+        <span id="hud-clock" class="hud-clock">02:47 LA</span>
+      </div>
+      <div class="hud-actions">
+        <button
+          id="btn-audio"
+          class="hud-btn"
+          type="button"
+          aria-label="Включить или выключить ночной эмбиент-звук"
+          aria-pressed="false"
+          title="Ночной звук"
+        >
+          <span class="hud-btn-icon" aria-hidden="true">♪</span>
+        </button>
+        <button
+          id="btn-inspect"
+          class="hud-btn hud-btn--accent"
+          type="button"
+          aria-label="Переключить режим 3D-обзора сцены"
+          aria-pressed="false"
+        >
+          <span class="hud-btn-label">3D</span>
+        </button>
+        <button
+          id="btn-menu"
+          class="hud-btn"
+          type="button"
+          aria-label="Открыть оглавление презентации"
+          aria-expanded="false"
+        >
+          <span class="hud-btn-icon" aria-hidden="true">≡</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3D Free-Inspect Floating Hint Bar (shown only in 3D Inspect mode) -->
+    <div id="inspect-bar" class="inspect-bar" hidden>
+      <div class="inspect-info">
+        <span id="inspect-scene-name" class="inspect-scene-name">ЛОС-АНДЖЕЛЕС · 02:47</span>
+        <span class="inspect-hint">Проводи пальцем для вращения 3D-сцены</span>
+      </div>
+      <button id="btn-exit-inspect" class="inspect-exit-btn" type="button">
+        ВЕРНУТЬ ТЕКСТ
+      </button>
+    </div>
+
+    <!-- Main Mobile Presentation Viewport -->
+    <main id="presentation-stage" class="presentation-stage">
+      <!-- Dynamic slides rendered cleanly into dedicated slide containers -->
+      <section id="slide-0" class="slide is-active" data-slide="0" aria-label="Титульный слайд"></section>
+      <section id="slide-1" class="slide" data-slide="1" aria-label="Идея, камеры и визуальный стиль"></section>
+      <section id="slide-2" class="slide" data-slide="2" aria-label="Мета-слой и ночной звонок Создателя"></section>
+      <section id="slide-3" class="slide" data-slide="3" aria-label="Основные персонажи"></section>
+      <section id="slide-4" class="slide" data-slide="4" aria-label="Хронология предыстории"></section>
+      <section id="slide-5" class="slide" data-slide="5" aria-label="Пролог и ключевые сюжетные этапы"></section>
+      <section id="slide-6" class="slide" data-slide="6" aria-label="Блокнот Итана и финал концепта"></section>
+    </main>
+
+    <!-- Mobile Thumb-Zone Bottom Dock -->
+    <nav id="bottom-dock" class="bottom-dock" aria-label="Навигация по слайдам презентации">
+      <div id="progress-segments" class="progress-segments" role="tablist" aria-label="Прогресс слайдов"></div>
+      <div class="dock-controls">
+        <button id="btn-prev" class="dock-nav-btn" type="button" aria-label="Предыдущий слайд">
+          ←
+        </button>
+        <button id="btn-chapter-trigger" class="dock-center-btn" type="button" aria-label="Выбрать главу презентации">
+          <span id="dock-index" class="dock-index">01 / 07</span>
+          <span id="dock-title" class="dock-title">ТИТУЛ · GDD</span>
+        </button>
+        <button id="btn-next" class="dock-next-btn" type="button" aria-label="Следующий слайд">
+          <span id="btn-next-label">ДАЛЕЕ</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Slide Chapter Drawer Modal (Mobile Bottom Sheet) -->
+    <aside id="chapter-drawer" class="chapter-drawer" hidden aria-label="Оглавление презентации">
+      <div id="drawer-backdrop" class="drawer-backdrop"></div>
+      <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">
+        <div class="drawer-handle" aria-hidden="true"></div>
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-eyebrow">ОГЛАВЛЕНИЕ · NIGHT ADDRESS</div>
+            <h2 id="drawer-heading" class="drawer-heading">МАРШРУТ ПРЕЗЕНТАЦИИ</h2>
+          </div>
+          <button id="btn-close-drawer" class="drawer-close" type="button" aria-label="Закрыть меню">
+            ✕
+          </button>
+        </div>
+        <div id="drawer-list" class="drawer-list"></div>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
